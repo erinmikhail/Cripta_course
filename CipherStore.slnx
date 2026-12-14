@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="CipherStore.Client/CipherStore.Client.csproj" />
+  <Project Path="CipherStore.Core/CipherStore.Core.csproj" />
+  <Project Path="CipherStore.Server/CipherStore.Server.csproj" />
+</Solution>
