@@ -21,6 +21,9 @@ CheckCipher("Serpent", "NESSIE", key => new SerpentCipher(key),
     ("000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F", nessiePatternPlaintext, "2868B7A2D28ECD5E4FDEFAC3C4330074"),
 ]);
 
+await CbcFileChecks.RunAsync("Camellia", new CamelliaCipher(new byte[16]));
+await CbcFileChecks.RunAsync("Serpent", new SerpentCipher(new byte[16]));
+
 static void CheckCipher(
     string algorithm,
     string source,
