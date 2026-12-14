@@ -1,4 +1,5 @@
 using CipherStore.Server.Auth;
+using CipherStore.Server.Files;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 
@@ -12,6 +13,7 @@ var tokenLifetimeSeconds = builder.Configuration.GetValue("CipherStore:TokenLife
 ArgumentOutOfRangeException.ThrowIfNegativeOrZero(tokenLifetimeSeconds);
 
 builder.Services.AddSingleton(new UserStore(dataDirectory));
+builder.Services.AddSingleton(new UserFileStore(dataDirectory));
 builder.Services.AddSingleton<IPasswordHasher<UserAccount>, PasswordHasher<UserAccount>>();
 builder.Services.AddSingleton(new SessionTokens(TimeProvider.System, TimeSpan.FromSeconds(tokenLifetimeSeconds)));
 builder.Services.AddAuthentication(SessionAuthenticationHandler.SchemeName)
@@ -24,5 +26,6 @@ app.UseAuthorization();
 
 app.MapGet("/health", () => TypedResults.Ok());
 app.MapAuthEndpoints();
+app.MapFileEndpoints();
 
 app.Run();

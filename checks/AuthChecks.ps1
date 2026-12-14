@@ -1,4 +1,5 @@
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'FileChecks.ps1')
 $serverDll = Join-Path $PSScriptRoot '../CipherStore.Server/bin/Release/net10.0/CipherStore.Server.dll'
 $serverDll = (Resolve-Path -LiteralPath $serverDll).Path
 $work = [System.IO.Directory]::CreateTempSubdirectory('cipherstore-auth-').FullName
@@ -120,6 +121,7 @@ try {
     $replacement = if ($session.accessToken[0] -eq 'A') { 'B' } else { 'A' }
     Assert-Status (Get-CurrentUser ($replacement + $session.accessToken.Substring(1))) 401 'modified token'
     Write-Output 'Registration, concurrent duplicate, stored hashes, login and token checks passed.'
+    $files = Test-FileRoutes $session.accessToken $otherSession.accessToken ([Guid]$user.id)
 
     $client.Dispose()
     Stop-CheckServer $server.Process
@@ -134,6 +136,7 @@ try {
     Start-Sleep -Milliseconds 2200
     Assert-Status (Get-CurrentUser $shortSession.accessToken) 401 'expired token'
     Write-Output 'User persistence, token invalidation on restart and token expiration checks passed.'
+    Test-FilesAfterRestart $files $password
 } finally {
     if ($null -ne $client) { $client.Dispose() }
     if ($null -ne $server) { Stop-CheckServer $server.Process }
