@@ -1,5 +1,6 @@
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'FileChecks.ps1')
+. (Join-Path $PSScriptRoot 'ClientChecks.ps1')
 $serverDll = Join-Path $PSScriptRoot '../CipherStore.Server/bin/Release/net10.0/CipherStore.Server.dll'
 $serverDll = (Resolve-Path -LiteralPath $serverDll).Path
 $work = [System.IO.Directory]::CreateTempSubdirectory('cipherstore-auth-').FullName
@@ -122,9 +123,11 @@ try {
     Assert-Status (Get-CurrentUser ($replacement + $session.accessToken.Substring(1))) 401 'modified token'
     Write-Output 'Registration, concurrent duplicate, stored hashes, login and token checks passed.'
     $files = Test-FileRoutes $session.accessToken $otherSession.accessToken ([Guid]$user.id)
+    Test-ConsoleClients
 
     $client.Dispose()
     Stop-CheckServer $server.Process
+    Test-UnavailableClient $server.Uri
     $server = Start-CheckServer 2
     $client = [System.Net.Http.HttpClient]::new()
     $client.BaseAddress = $server.Uri
